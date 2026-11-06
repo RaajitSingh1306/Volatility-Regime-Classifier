@@ -1,0 +1,4 @@
+# Run notebook first to generate models/ and data/ folders
+# Then:
+uvicorn p2_app:app --reload         # Terminal 1
+streamlit run p2_streamlit.py       # Terminal 2
