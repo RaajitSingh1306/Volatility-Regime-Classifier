@@ -1,5 +1,6 @@
 # Volatility Regime Classifier — Nifty 50 & Bank Nifty (v1 Prototype)
 
+Superseded by <https://github.com/RaajitSingh1306/volatility-intelligence-platform>
 > [!WARNING]
 > **SUPERSEDED ARCHITECTURE (v1 Prototype)**
 > This version is **SUPERSEDED** by the production-grade **[Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform)** (v3 flagship).
@@ -107,7 +108,7 @@ For both supported Indian equity indices (Nifty 50 and Bank Nifty), the system:
 ## 4. Tech Stack & Libraries
 
 | Library / Tool | Version | Purpose | Rationale |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Python** | `>=3.10` | Core programming runtime | High-performance quantitative and ML execution |
 | **hmmlearn** | `^0.3.0` | Unsupervised regime discovery | Efficient Baum-Welch EM implementation of Gaussian Hidden Markov Models |
 | **arch** | `^6.2.0` | Econometric volatility modeling | Industry-standard conditional heteroskedasticity GARCH(1,1) estimation |
@@ -154,7 +155,7 @@ For both supported Indian equity indices (Nifty 50 and Bank Nifty), the system:
 ## 7. Problems Faced & How We Solved Them
 
 | Problem | Impact | How We Got Around It |
-|---|---|---|
+| --- | --- | --- |
 | **HMM state labels are randomly permuted** every training run | State 0 could mean "High Vol" in one run and "Low Vol" in the next, making production API regime labels unpredictable | Implemented **post-fit state remapping**: computed mean `realized_vol_21` per raw state and sorted ascending, guaranteeing State 0 = Low, 1 = Medium, 2 = High consistently |
 | **Kernel SHAP was computationally expensive** | `shap.KernelExplainer` took multiple seconds per prediction, causing REST API latency spikes | Limited background samples to 100 rows and explained observations to 200 rows. Pre-saved SHAP background arrays (`.npy`) at training time to avoid recomputation at API startup |
 | **GARCH fitting failures** on custom return inputs | GARCH(1,1) occasionally failed to converge on custom log returns, crashing the `/regime/predict` endpoint | Added a **fallback mechanism**: if numerical MLE fitting fails, the API calculates volatility using a weighted combination of 21-day and 5-day realized volatility instead |
@@ -168,7 +169,7 @@ For both supported Indian equity indices (Nifty 50 and Bank Nifty), the system:
 ### Backtest Performance Summary (April 2015 – April 2026, 2,708+ Sessions)
 
 | Metric | Nifty 50 Strategy | Nifty 50 Buy & Hold | Bank Nifty Strategy | Bank Nifty Buy & Hold |
-|---|:---:|:---:|:---:|:---:|
+| --- | :---: | :---: | :---: | :---: |
 | **Total Return** | **+79.60%** | +129.28% | **+80.70%** | +120.26% |
 | **CAGR** | **5.47%** | 7.84% | **5.53%** | 7.44% |
 | **Annualized Volatility** | **8.45%** | 16.41% | **12.84%** | 21.82% |
@@ -265,7 +266,7 @@ streamlit run streamlit_app.py
 ### Endpoints
 
 | Method | Endpoint | Description |
-|---|---|---|
+| --- | --- | --- |
 | `GET` | `/` | Health check and version |
 | `GET` | `/regime/current` | Latest regime and volatility metrics for both assets |
 | `GET` | `/regime/history?asset=nifty&last_n=252` | Historical prices, regimes, volatilities, and equity curves |
@@ -309,6 +310,7 @@ As a research prototype, deployment was performed locally via Uvicorn and Stream
 ## 15. Roadmap / Evolution Path
 
 This repository reached completion as a prototype and evolved directly into:
+
 - **v2 (Simplified)**: Automated yfinance download, 15 features, vectorbt backtesting, modular code.
 - **v3 (VIP)**: Forward-looking XGBoost layer, 5-fold walk-forward CV (AUC 0.7453), Next.js 14 dashboard, MLflow registry, Docker.
 
@@ -317,7 +319,9 @@ This repository reached completion as a prototype and evolved directly into:
 ## 16. License & Disclaimer
 
 ### License
+
 This project is licensed under the [MIT License](https://opensource.org/licenses/MIT).
 
 ### Disclaimer
+
 This software is intended strictly for quantitative finance research and academic prototype demonstration. It does not constitute investment advice.
