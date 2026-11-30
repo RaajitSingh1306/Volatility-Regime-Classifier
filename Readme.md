@@ -3,8 +3,8 @@
 Superseded by <https://github.com/RaajitSingh1306/volatility-intelligence-platform>
 > [!WARNING]
 > **SUPERSEDED ARCHITECTURE (v1 Prototype)**
-> This version is **SUPERSEDED** by the production-grade **[Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform)** (v3 flagship).
-> For the end-to-end production platform featuring Next.js 14, forward-looking XGBoost prediction, GARCH, HMM, vectorbt backtesting, and MLflow experiment tracking, visit the [VIP repository](https://github.com/RaajitSingh1306/volatility-intelligence-platform). This repository is preserved for research lineage, multi-asset prototype reference, and historical evaluation.
+> **ARCHIVED, not maintained.** This version is **SUPERSEDED** by the production-grade **[Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform)** (v3 flagship).
+> The successor was rebuilt around causal walk-forward variance forecasting (see the [VIP repository](https://github.com/RaajitSingh1306/volatility-intelligence-platform)). This repository is kept as a prototype record only. Its regimes come from an HMM fitted once on the full sample (look-ahead), its backtest numbers come from precomputed CSVs that this repo cannot regenerate, and the 1-day execution lag described below is not implemented anywhere in this repo's code, so none of the results below should be read as out-of-sample evidence.
 
 [![Status: Superseded](https://img.shields.io/badge/Status-SUPERSEDED%20(v1%20Prototype)-critical)](#evolution-lineage)
 [![Dual Asset](https://img.shields.io/badge/Assets-Nifty%2050%20%7C%20Bank%20Nifty-blue)](#5-data)
@@ -20,7 +20,7 @@ An end-to-end multi-asset volatility regime classification prototype covering **
 
 1. **v1 — Volatility Regime Classifier (This Repository)**: [GitHub: Volatility-Regime-Classifier](https://github.com/RaajitSingh1306/Volatility-Regime-Classifier) — Initial dual-asset prototype (`^NSEI` and `^NSEBANK`) with 3 features, Gaussian HMM, and Kernel SHAP. *(Superseded)*
 2. **v2 — Volatility Classifier Simplified**: [GitHub: volatility-classifier-simplified](https://github.com/RaajitSingh1306/volatility-classifier-simplified) — Single-asset pipeline refactor with 15 engineered features, vectorbt backtesting, and surrogate TreeSHAP. *(Superseded)*
-3. **v3 — Volatility Intelligence Platform (Final Production Flagship)**: [GitHub: volatility-intelligence-platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform) — Production platform adding forward-looking XGBoost predictive layer, walk-forward CV (AUC 0.7453), MLflow experiment tracking, Docker containerization, and Next.js 14 web interface. *(Active)*
+3. **v3 — Volatility Intelligence Platform (Final Production Flagship)**: [GitHub: volatility-intelligence-platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform) — Causal walk-forward HAR-RV/GARCH/EWMA variance forecasting with a volatility-targeting overlay, Next.js 14 dashboard. It replaced an XGBoost regime classifier whose AUC headline (0.7453) was withdrawn after it varied 0.557 to 0.711 across seeds. *(Active)*
 
 ---
 
@@ -53,7 +53,7 @@ For both supported Indian equity indices (Nifty 50 and Bank Nifty), the system:
 - **Discovers Unsupervised Regimes**: Fits a 3-state Gaussian HMM to cluster historical trading sessions into Low, Medium, and High volatility regimes.
 - **Ensures Monotonic Regime Labels**: Enforces post-fit state remapping by sorting raw state means ascending by 21-day realized volatility (`0 = Low`, `1 = Medium`, `2 = High`).
 - **Explains High-Vol Probabilities**: Computes Kernel SHAP attribution values explaining which feature pushed the market toward the High-risk regime.
-- **Simulates Dynamic Position Sizing**: Evaluates an empirical allocation strategy: `1.0x Long` in Low Vol, `0.5x Long` in Medium Vol, and `0.0x Cash` in High Vol with 1-day execution lag.
+- **Simulates Dynamic Position Sizing**: Evaluates an empirical allocation strategy: `1.0x Long` in Low Vol, `0.5x Long` in Medium Vol, and `0.0x Cash` in High Vol (the 1-day lag is not implemented in this repo's code).
 - **Delivers Dual Interfaces**: Exposes inference endpoints via FastAPI and an interactive dashboard via Streamlit.
 
 ---
@@ -146,7 +146,7 @@ For both supported Indian equity indices (Nifty 50 and Bank Nifty), the system:
    - State with intermediate mean $\sigma \rightarrow \textbf{1 (Medium Vol)}$
    - State with highest mean $\sigma \rightarrow \textbf{2 (High Vol)}$
 4. **Kernel SHAP Setup**: Initialize `shap.KernelExplainer` using a 100-sample background distribution; save background vectors to `.npy` files.
-5. **Backtest Simulation**: Evaluate regime-based position sizing (1.0x / 0.5x / 0.0x) with a 1-day execution lag.
+5. **Backtest Simulation**: Evaluate regime-based position sizing (1.0x / 0.5x / 0.0x); the 1-day lag is not implemented in this repo's code.
 6. **Artifact Persistence**: Save models (`models/hmm_*.pkl`), scalers (`models/scaler_*.pkl`), and background arrays (`models/shap_background_*.npy`).
 7. **REST & Dashboard Serving**: Expose endpoints via FastAPI (`app.py`) and launch visual dashboard via Streamlit (`streamlit_app.py`).
 
@@ -166,7 +166,7 @@ For both supported Indian equity indices (Nifty 50 and Bank Nifty), the system:
 
 ## 8. Results & Evaluation
 
-### Backtest Performance Summary (April 2015 – April 2026, 2,708+ Sessions)
+### Backtest Performance Summary, precomputed in-sample, not reproducible from this repo (April 2015 – April 2026, 2,708+ Sessions)
 
 | Metric | Nifty 50 Strategy | Nifty 50 Buy & Hold | Bank Nifty Strategy | Bank Nifty Buy & Hold |
 | --- | :---: | :---: | :---: | :---: |
@@ -291,7 +291,7 @@ As a research prototype, deployment was performed locally via Uvicorn and Stream
 ## 13. Connected Portfolio Projects
 
 - **[Volatility Classifier Simplified](https://github.com/RaajitSingh1306/volatility-classifier-simplified)**: v2 single-asset refactor with 15 features, vectorbt backtesting, and surrogate TreeSHAP.
-- **[Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform)**: v3 production flagship featuring forward XGBoost prediction, MLflow tracking, and Next.js 14.
+- **[Volatility Intelligence Platform](https://github.com/RaajitSingh1306/volatility-intelligence-platform)**: v3 successor: causal variance forecasting, volatility-targeting overlay, and Next.js 14.
 - **[Nifty Sector Rotation](https://github.com/RaajitSingh1306/Nifty-Sector-Rotation)**: Cross-sectional momentum strategy utilizing volatility filters.
 - **[Nifty-Time-Series](https://github.com/RaajitSingh1306/Nifty-Time-Series)**: Econometric analysis demonstrating the random-walk nature of returns that motivated regime clustering.
 
@@ -303,7 +303,8 @@ As a research prototype, deployment was performed locally via Uvicorn and Stream
 - **Precomputed Feature Reliance**: Does not include automated live data download in the training notebook.
 - **Kernel SHAP Latency**: Model-agnostic Kernel SHAP takes seconds to evaluate on custom inputs compared to sub-25ms TreeSHAP.
 - **Static Backtest CSVs**: Backtest figures were pre-generated rather than driven by a reproducible event-driven simulation library.
-- **Unquantified Backward-Looking Bias**: HMM classifications represent contemporary state discovery rather than formal forward-looking out-of-sample prediction.
+- **Look-ahead in the labels**: `main.ipynb` fits the HMM once on the full sample and labels every day with `hmm.predict`, so each day's regime uses information from later days. The backtest is in-sample.
+- **Unverified lag claim**: the repo has no backtest code, so the 1-day execution lag cannot be checked here.
 
 ---
 
@@ -312,7 +313,7 @@ As a research prototype, deployment was performed locally via Uvicorn and Stream
 This repository reached completion as a prototype and evolved directly into:
 
 - **v2 (Simplified)**: Automated yfinance download, 15 features, vectorbt backtesting, modular code.
-- **v3 (VIP)**: Forward-looking XGBoost layer, 5-fold walk-forward CV (AUC 0.7453), Next.js 14 dashboard, MLflow registry, Docker.
+- **v3 (VIP)**: Rebuilt as causal walk-forward variance forecasting (HAR-RV, GARCH, EWMA) plus a volatility-targeting overlay, Next.js 14 dashboard, Docker. The XGBoost layer was removed.
 
 ---
 
